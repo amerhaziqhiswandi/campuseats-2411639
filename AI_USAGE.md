@@ -73,3 +73,17 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
         ~MenuList.jsx not yet wired to record cart additions into ce-recent-<uid>
     - Reporting Persistent Stale State Issue Across Pages:
         ~Fixed cross-component stale closures in useLocalStorage.js by reading directly from localStorage.getItem(key) inside setStoredValue so VendorPage and MenuList merge onto the same live list.
+
+## Week 6
+- Tool(s):
+    - configured the /seed route in src/App.jsx.
+        ~ Added the SeedPage import and the development-only route
+    - solved Error: Calling setState synchronously within an effect can trigger cascading renders
+        ~ Refactored useVendors.js to replace AbortController + fetch() with subscribeToVendors
+    - migrated pages from localStorage and static JSON to Firestore:
+        ~ updated VendorPage.jsx to use useVendor(id) and recordRecentlyViewed
+        ~ removed orders and placeOrder from CartProvider.jsx in favor of clearCart()
+        ~ wired CartPage.jsx and CheckoutForm.jsx to batch-write orders via placeOrders with defaultName prefilled
+        ~ updated OrdersPage.jsx to display live useMyOrders() updates with <OrderStatus/> and <OrderActions/>
+    - solved a Firestore permission error (Missing or insufficient permissions):
+        ~ updated timestamp.date(...) in the Firebase Console Rules tab to a future date. 

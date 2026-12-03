@@ -1,47 +1,41 @@
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { useVendors } from '../hooks/useVendors.js'
+import { useVendor } from '../hooks/useVendor.js'
 import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
-import { useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth.js'
+import { recordRecentlyViewed } from '../services/recent.js'
 
 function VendorPage() {
-  const { id } = useParams()     // /vendor/kafe-ali gives id = 'kafe-ali'
-  const { vendors, loading, error, reload } = useVendors()
+  const { id } = useParams() // /vendor/kafe-ali gives id = 'kafe-ali'
+  const { vendor, menu, loading, error } = useVendor(id)
   const { user } = useAuth()
 
-  // Personal Feature: Persist menu sort choice in localStorage
+  // Persist menu sort choice in localStorage
   const [sortBy, setSortBy] = useLocalStorage('campuseats-sort', 'default')
 
-  // Dynamic key matching HomePage.jsx
-  const recentKey = user?.uid ? `ce-recent-${user.uid}` : 'ce-temp-recent'
-
-  // Connect recent items and cart
-  const [, setRecentItems] = useLocalStorage(recentKey, [])
-
-  const vendor = vendors.find((v) => v.id === id)
-
-  // Track the first few items from this vendor when the page opens
+  // Week 6 Personal Feature (Digit 9): Save recently viewed items to Firestore
   useEffect(() => {
-    if (!user?.uid) return
+    if (!user?.uid || !vendor || menu.length === 0) return
 
-    if (vendor?.menu && vendor.menu.length > 0) {
-      setRecentItems((prev = []) => {
-        // Choose the items to add (e.g. the first items, or specific viewed items)
-        const newItems = vendor.menu.slice(0, 2)
-        // Strip out ANY previous instances of these items from wherever they sat in history
-        const remainingItems = prev.filter(
-          (existing) => !newItems.some((n) => n.id === existing.id)
-        )
-        // Newest first, max 5 items, no duplicates
-        return [...newItems, ...remainingItems].slice(0, 5)
-      })
+    const topItems = menu.slice(0, 2).map((item) => ({
+      ...item,
+      vendorName: vendor.name,
+    }))
+
+    // Record in reverse order so the first item ends up newest (index 0)
+    async function saveRecent() {
+      for (const item of [...topItems].reverse()) {
+        await recordRecentlyViewed(user.uid, item)
+      }
     }
-  }, [id, vendor, user, setRecentItems])
+
+    saveRecent()
+  }, [id, vendor, menu, user])
 
   if (loading) return <Loading />
-  if (error) return <ErrorMessage message={error} onRetry={reload} />
+  if (error) return <ErrorMessage message={error} onRetry={() => window.location.reload()} />
 
   // 1. Check if vendor exists FIRST
   if (!vendor) {
@@ -55,10 +49,14 @@ function VendorPage() {
     )
   }
 
-  // 2. Safe to sort vendor.menu here because vendor is guaranteed to exist
-  let sortedMenu = vendor.menu ? [...vendor.menu] : []
+  // 2. Attach vendorName to each item (required so CartPage can split orders by vendor)
+  const itemsWithVendor = menu.map((item) => ({
+    ...item,
+    vendorName: vendor.name,
+  }))
 
-  // Sort menu items based on saved preference
+  // 3. Sort menu items based on saved preference
+  const sortedMenu = [...itemsWithVendor]
   if (sortBy === 'price-asc') {
     sortedMenu.sort((a, b) => a.price - b.price)
   } else if (sortBy === 'price-desc') {
