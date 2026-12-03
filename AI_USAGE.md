@@ -57,3 +57,19 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
         ~ Resolving why clicking "Add" inside the recently viewed strip failed to re-order the items
     - Closed Shop error:
         ~ Add a feature where when a shop is closed, the add to cart button will be greyed out and blocked from being able to be added to cart.
+
+## Week 5
+- Tool(s):
+    - Debugging Hook & Logic Errors in RecentlyViewed.jsx:
+        ~Identified missing useLocalStorage import, a React Rules of Hooks violation and mismatched prop vs. local state iteration.
+    - Troubleshooting Missing RegisterPage.jsx Import Error:
+        ~Resolved the missing module error by creating src/pages/RegisterPage.jsx with controlled form inputs and routing.
+    - Troubleshooting firebase/auth Resolution Error:
+        ~Diagnosed the missing firebase npm package and aligned RegisterPage.jsx parameters with register(name, email, password).
+    - Requesting Step-by-Step Guidance for Feature 9 (Recently viewed):
+        ~Consolidated the full Feature 9 checklist across HomePage.jsx, VendorPage.jsx
+    - Reporting Bug with Item Cap & Cart Item Tracking:
+        ~useLocalStorage retaining a stale initial key after Firebase auth loaded
+        ~MenuList.jsx not yet wired to record cart additions into ce-recent-<uid>
+    - Reporting Persistent Stale State Issue Across Pages:
+        ~Fixed cross-component stale closures in useLocalStorage.js by reading directly from localStorage.getItem(key) inside setStoredValue so VendorPage and MenuList merge onto the same live list.

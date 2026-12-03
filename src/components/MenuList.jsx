@@ -1,20 +1,24 @@
 import MenuItemCard from './MenuItemCard.jsx'
+import { useAuth } from '../hooks/useAuth.js'
 import { useCart } from '../hooks/useCart.js'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 
-function MenuList({ items = [],  isOpen = true }) {
+function MenuList({ items = [], isOpen = true }) {
+  const { user } = useAuth()
   const { addToCart } = useCart()
-  const [, setRecentItems] = useLocalStorage('campuseats-recent', [])
+
+  const recentKey = user?.uid ? `ce-recent-${user.uid}` : 'ce-temp-recent'
+  const [, setRecentItems] = useLocalStorage(recentKey, [])
 
   const handleAddItem = (item) => {
-    if (!isOpen) return // Safety guard
-
-    // 1. Add to cart
+    if (!isOpen) return
     addToCart(item)
-    // 2. Move item to the very front of recently viewed
+    if (!user?.uid) return
+    
     setRecentItems((prev = []) => {
-      const remaining = prev.filter((i) => i.id !== item.id)
-      return [item, ...remaining].slice(0, 6)
+      const list = Array.isArray(prev) ? prev : []
+      const remaining = list.filter((i) => i.id !== item.id)
+      return [item, ...remaining].slice(0, 5)
     })
   }
 
@@ -23,11 +27,11 @@ function MenuList({ items = [],  isOpen = true }) {
   return (
     <div className="grid">
       {items.map((item) => (
-        <MenuItemCard 
-          key={item.id} 
-          item={item} 
-          onAdd={handleAddItem} 
-          disabled={!isOpen} 
+        <MenuItemCard
+          key={item.id}
+          item={item}
+          onAdd={handleAddItem}
+          disabled={!isOpen}
         />
       ))}
     </div>

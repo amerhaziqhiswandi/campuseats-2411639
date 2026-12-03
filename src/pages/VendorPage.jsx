@@ -4,35 +4,41 @@ import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 import { useLocalStorage } from '../hooks/useLocalStorage.js'
 import { useEffect } from 'react'
+import { useAuth } from '../hooks/useAuth.js'
 
 function VendorPage() {
   const { id } = useParams()     // /vendor/kafe-ali gives id = 'kafe-ali'
   const { vendors, loading, error, reload } = useVendors()
+  const { user } = useAuth()
 
   // Personal Feature: Persist menu sort choice in localStorage
   const [sortBy, setSortBy] = useLocalStorage('campuseats-sort', 'default')
 
-  const vendor = vendors.find((v) => v.id === id)
+  // Dynamic key matching HomePage.jsx
+  const recentKey = user?.uid ? `ce-recent-${user.uid}` : 'ce-temp-recent'
+
   // Connect recent items and cart
-  const [, setRecentItems] = useLocalStorage('campuseats-recent', [])
+  const [, setRecentItems] = useLocalStorage(recentKey, [])
+
+  const vendor = vendors.find((v) => v.id === id)
 
   // Track the first few items from this vendor when the page opens
   useEffect(() => {
+    if (!user?.uid) return
+
     if (vendor?.menu && vendor.menu.length > 0) {
       setRecentItems((prev = []) => {
         // Choose the items to add (e.g. the first items, or specific viewed items)
         const newItems = vendor.menu.slice(0, 2)
-
         // Strip out ANY previous instances of these items from wherever they sat in history
         const remainingItems = prev.filter(
           (existing) => !newItems.some((n) => n.id === existing.id)
         )
-
-        // Place the newest ones strictly at index 0 (front)
-        return [...newItems, ...remainingItems].slice(0, 6)
+        // Newest first, max 5 items, no duplicates
+        return [...newItems, ...remainingItems].slice(0, 5)
       })
     }
-  }, [id, vendor, setRecentItems]) // Re-run whenever id or vendor changes
+  }, [id, vendor, user, setRecentItems])
 
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />

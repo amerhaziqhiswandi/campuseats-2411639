@@ -1,4 +1,3 @@
-
 //Personal Feature: Recently viewed items
 function RecentlyViewed({ items = [], onClear, onAdd }) {
   if (!items || items.length === 0) return null
@@ -34,4 +33,5 @@ function RecentlyViewed({ items = [], onClear, onAdd }) {
     </section>
   )
 }
+
 export default RecentlyViewed
