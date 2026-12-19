@@ -1,3 +1,5 @@
+import { memo } from 'react'
+
 function MenuItemCard({ item, onAdd, onViewItem, disabled = false }) {
     // Disabled if the store itself is closed OR if the dish is sold out
     const isButtonDisabled = disabled || !item.available
@@ -32,4 +34,5 @@ function MenuItemCard({ item, onAdd, onViewItem, disabled = false }) {
     </article>
     )
 }
-export default MenuItemCard
+
+export default memo(MenuItemCard)

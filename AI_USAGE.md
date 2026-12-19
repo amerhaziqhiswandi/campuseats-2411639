@@ -125,3 +125,22 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 
 ## Week 8
 - Tool(s):
+    - Locating the React DevTools Profiler (VS Code DevTools):
+        ~ Installed the official React Developer Tools extension in Google Chrome after noting it was missing in VS Code's built-in DevTools.
+        ~ Captured baseline and "after" Profiler flamegraphs
+
+    - Wrapping CartProvider.jsx with useCallback and useMemo:
+        ~ wrapped CartProvider.jsx callbacks in useCallback and its context value in useMemo
+
+    - Configuring React.lazy Code Splitting in App.jsx:
+        ~ Verified via npm run build that all three lazy pages split into separate JS chunks
+
+    - Refactoring CheckoutForm.jsx to Use validateCheckout:
+        ~ Refactored CheckoutForm.jsx to import validateCheckout from ../validation.js, and wrote unit tests for addRecentlyViewed
+
+    - Automated Testing:
+        ~ Installed Vitest, jsdom, and React Testing Library, and added test and test:run scripts to package.json
+        ~ Ran npm run test:run and confirmed 4 test files / 10 tests passing.
+
+    - Firebase Hosting Deployment:
+        ~ Verified firebase.json rewrites and added the "firestore": { "rules": "firestore.rules" } block, added the "deploy" script to package.json, and deployed the live app to [https://campuseats-2411639.web.app]

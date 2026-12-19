@@ -35,7 +35,7 @@ Answer each question in 1–3 sentences, in your own words.
 
     return onSnapshot(doc(db, 'recent', uid), (snap) => { onData(snap.exists() ? snap.data().items ?? [] : []) }, onError)
 
-## Week 7 reflection
+# Week 7 reflection
 
 1. Copy one rule from your firestore.rules (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
 
@@ -53,3 +53,17 @@ Answer each question in 1–3 sentences, in your own words.
 3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
 
 - Hiding vendor buttons and wrapping pages in RoleRoute only changes what React renders in the browser, which improves the user interface but does not provide real security. Because this project is a client-side web app, any user can open their browser's developer tools, access the console, and call Firestore functions like updateDoc directly to change a menu item's price or promote their own role to admin. Even if the /dashboard link is hidden from students, the Firebase project configuration is public in the frontend code, so attackers do not need the UI at all to send write requests.
+
+# Week 8 reflection
+
+1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+
+- First, validation.test.js tests the pure validateCheckout function to ensure it accepts valid orders, flags all missing fields, and rejects pickup times outside the 07:00–22:00 window.This catches broken form validation rules or typos in time comparisons before users can place invalid orders. Second, MenuItemCard.test.jsx checks that a menu card renders the item name and price formatted to two decimal places, calls onAdd when "Add to cart" is clicked, and disables the button when sold out. This catches display formatting bugs, broken click handlers, and accidentally allowing orders for unavailable items. Third, ProtectedRoute.test.jsx mocks useAuth to verify that guests are redirected to /login while signed-in users can view /orders, which catches authentication guard regressions that could leak protected routes. Finally, features.test.js tests my pure addRecentlyViewed helper to confirm it places the newest item first, deduplicates existing items, and caps the list at five entries—this catches duplicate UI entries or unbounded array growth.
+
+2. Your deployment: the steps you ran, your live URL, and one problem you hit (e.g. 404 on refresh) with its fix.
+
+- To deploy CampusEats, I ran firebase login and firebase init hosting, selected my existing campuseats-2411639 project, set dist as the public directory, enabled single-page app rewrites, and added "firestore": { "rules": "firestore.rules" } to firebase.json. I then added "deploy": "npm run build && firebase deploy" to package.json and ran npm run deploy, which uploaded both the Vite production bundle and my Firestore rules to my live URL at [https://campuseats-2411639.web.app]. One problem I hit during Week 8 was that when I tried to run the React DevTools Profiler to record re-renders, the Profiler tab did not appear in VS Code's built-in DevTools browser. I fixed this by switching to Google Chrome, installing the official React Developer Tools extension, and reloading localhost:5173 so the extension could inject and capture the flamegraph properly. I also ran npm run build afterward to confirm that DashboardPage, AdminPage, and SeedPage were split into separate lazy-loaded chunks.
+
+3. One decision from Weeks 5–8 you would make differently now, and why.
+
+- One decision from Weeks 5–8 that I would make differently now is passing inline arrow functions from MenuList into MenuItemCard instead of passing the stable addToCart reference directly from the start. When I profiled the "Add to cart" click in React DevTools even after wrapping MenuItemCard in memo and CartProvider callbacks in useCallback, MenuList and its child cards still re-rendered together because the parent was recreating props/triggering updates. In a future project, I would separate pure presentational list items from context consumers earlier and design callbacks to accept the item ID or object cleanly from the start, so memo actually prevents unnecessary re-renders without needing a refactor later. I would also extract pure logic like validateCheckout and addRecentlyViewed into dedicated helper files from the beginning, because isolating them from React and Firebase made writing Vitest unit tests much faster and cleaner.

@@ -1,3 +1,4 @@
+import { lazy } from 'react'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { CartProvider } from './context/CartProvider.jsx'
 import Layout from './components/Layout.jsx'
@@ -10,11 +11,13 @@ import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import { AuthProvider } from './context/AuthProvider.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
-import SeedPage from './pages/SeedPage.jsx'
-import DashboardPage from './pages/DashboardPage.jsx'
-import AdminPage from './pages/AdminPage.jsx'
-import BecomeVendorPage from './pages/BecomeVendorPage.jsx' // 1. Added import
+import BecomeVendorPage from './pages/BecomeVendorPage.jsx'
 import RoleRoute from './components/RoleRoute.jsx'
+
+// Lazy-loaded pages (downloaded only when visited)
+const SeedPage = lazy(() => import('./pages/SeedPage.jsx'))
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'))
+const AdminPage = lazy(() => import('./pages/AdminPage.jsx'))
 
 // App only wires things together: the router, the provider and the route table.
 function App() {
@@ -33,10 +36,10 @@ function App() {
               <Route element={<ProtectedRoute />}>
                 <Route path="cart" element={<CartPage />} />
                 <Route path="orders" element={<OrdersPage />} />
-                <Route path="become-vendor" element={<BecomeVendorPage />} /> {/* 2. Put it here */}
+                <Route path="become-vendor" element={<BecomeVendorPage />} />
               </Route>
 
-              {/* 3. RoleRoute groups go AFTER ProtectedRoute */}
+              {/* RoleRoute groups go AFTER ProtectedRoute */}
               <Route element={<RoleRoute roles={['vendor']} />}>
                 <Route path="dashboard" element={<DashboardPage />} />
               </Route>
