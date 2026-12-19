@@ -49,10 +49,11 @@ function VendorPage() {
     )
   }
 
-  // 2. Attach vendorName to each item (required so CartPage can split orders by vendor)
+  // 2. Attach vendorName to each item  //w7: added vendorOwnerUid to be able to share the vendor's orders with the stall owner
   const itemsWithVendor = menu.map((item) => ({
-    ...item,
-    vendorName: vendor.name,
+  ...item,
+  vendorName: vendor.name,
+  vendorOwnerUid: vendor.ownerUid ?? null,
   }))
 
   // 3. Sort menu items based on saved preference

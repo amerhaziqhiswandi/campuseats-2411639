@@ -5,6 +5,7 @@
         "name": "Nasi Beriani Gam Power",
         "location": "Bandar Penggaram, Batu Pahat, Johor",
         "openHours": "10:00 am - 10:00 pm",
+        "ownerUid": "XoFKLlF3ZWhJ0PFLugahwQP8W1H3",
         "isOpen": true,
         "menu": [
             {"id": "2411639-nb-1", "name": "Nasi Beriani Ayam", "description": "golden-orange Basmathi rice, tender saucy spiced chicken, infused with aromatic spices, and a side of acar", "price": 10.99, "category": "Rice", "available": true},
@@ -23,6 +24,7 @@
         "name": "Kerabu Shack",
         "location": "Mahallah Uthman, Block B",
         "openHours": "9:00 am - 10:00 pm",
+        "ownerUid": "shop_2",
         "isOpen": true,
         "menu": [
             { 
@@ -57,6 +59,7 @@
         "name": "Nasi Nukus",
         "location": "Jalan Rabung, Bukit Jelutong, Shah Alam, Selangor",
         "openHours": "10:00 am - 10:00 pm",
+        "ownerUid": "shop_3",
         "isOpen": false,
         "menu": [
             { 

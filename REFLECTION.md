@@ -34,3 +34,22 @@ Answer each question in 1–3 sentences, in your own words.
 - My personal feature (digit 9: Recently viewed) stores each signed-in student's viewing history in Firestore at the document path recent/{uid}. Inside that document, the items array field holds up to five recently viewed menu item objects (ordered newest-first without duplicates), each storing id, name, price, vendorId, and vendorName. Whenever a user views a vendor's menu, recordRecentlyViewed updates this document using setDoc(ref, { items: updated }, { merge: true }), while subscribeToRecent listens to the document live with onSnapshot so the list stays synced across browser tabs. The line of code in src/services/recent.js that reads this data live is:
 
     return onSnapshot(doc(db, 'recent', uid), (snap) => { onData(snap.exists() ? snap.data().items ?? [] : []) }, onError)
+
+## Week 7 reflection
+
+1. Copy one rule from your firestore.rules (the order or the menu rule) and explain it line by line: who is allowed, and which condition stops everyone else.
+
+    match /menu/{itemId} {
+        allow read: if true;
+        allow write: if isAdmin() || (signedIn() && vendorOwner(vendorId) == request.auth.uid);
+    }
+
+- the first line of the code applies the condition to every single menu item inside a vendor's stall. The next line lets anyone to view the menu and prices including logged out users. Next, the line allow write:, covers creating, updating and deleting of menu items, and it only passes if one of two condition is true, either the user is an admin, or the users' uid is the same as the stalls' owner uid.
+
+2. For users, vendors, menu and orders: who can read and who can write each one according to your rules?
+
+- for users, only the account owner or an admin can read it, while creating a profile is specifically only for the owner. For vendors, anyone can read a stall if it is approved and creating a vendor is allowed for admins or signed-in users applying. Updates are limited to admins or the owner and only admins can delete stalls. For menu, everyone can read items publicly, whereas only admins or the owner of the stalls can write items. Finally, for orders, only the student who placed the order, the vendor who owns the stall, or an admin can read it. Creating an order is restricted to a signed-in student and the stall's owner. 
+
+3. Why is hiding the vendor buttons in React not enough to stop a student changing a menu price? What actually stops it?
+
+- Hiding vendor buttons and wrapping pages in RoleRoute only changes what React renders in the browser, which improves the user interface but does not provide real security. Because this project is a client-side web app, any user can open their browser's developer tools, access the console, and call Firestore functions like updateDoc directly to change a menu item's price or promote their own role to admin. Even if the /dashboard link is hidden from students, the Firebase project configuration is public in the frontend code, so attackers do not need the UI at all to send write requests.

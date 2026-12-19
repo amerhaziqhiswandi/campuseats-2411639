@@ -35,26 +35,36 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - Tool(s):
     - Debugging Component Props (VendorPage.jsx):
         ~ Shared VendorPage.jsx code to resolve a menu rendering/blank screen runtime issue (diagnosing the menu={vendor.menu} vs items prop mismatch).
+
     - CSS Link Styling:
         ~ Ask for assistance on how to remove a blue hyperlink effect on the font and logo.
+
     - Implementing Personal Feature:
         ~ Shared personal feature requirement screenshot to inquire on how to solve the task given
+
     - React Compiler / Memoization Warning:
         ~ Shared a compiler message: "Compilation Skipped: Existing memoization could not be preserved..." regarding useMemo dependency arrays.
+
     - Debugging 404 Blank Screen:
         ~ Troubleshooting why typing an invalid URL like /vendor/test produced a white screen instead of the not-found message
+
     - UI Visibility Debugging (RecentlyViewed):
         ~ Diagnosing why the recently viewed shelf stopped rendering on the homepage
+
     - Runtime Error in RecentlyViewed:
         ~ Shared console error: "Uncaught TypeError: Cannot read properties of undefined (reading 'length') at RecentlyViewed.jsx:4".
+
     - Component State Management (RecentlyViewed.jsx):
         ~ Fix prop defaulting and resolve why it wasn't displaying on HomePage after the crash was fixed.
+
     - ESLint & Hook Dependencies in VendorPage.jsx:
         ~ Shared linter warnings: 'setRecentItems' is not defined and unnecessary dependency: 'setRecentItems'.
         ~ Shared TypeScript/ESLint warning: 'recentItems' is declared but its value is never read in VendorPage.jsx.
+
     - Recently Viewed Order & Interaction Logic:
         ~ Ensuring re-viewed/re-clicked items jump to index 0
         ~ Resolving why clicking "Add" inside the recently viewed strip failed to re-order the items
+
     - Closed Shop error:
         ~ Add a feature where when a shop is closed, the add to cart button will be greyed out and blocked from being able to be added to cart.
 
@@ -62,15 +72,20 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - Tool(s):
     - Debugging Hook & Logic Errors in RecentlyViewed.jsx:
         ~Identified missing useLocalStorage import, a React Rules of Hooks violation and mismatched prop vs. local state iteration.
+
     - Troubleshooting Missing RegisterPage.jsx Import Error:
         ~Resolved the missing module error by creating src/pages/RegisterPage.jsx with controlled form inputs and routing.
+
     - Troubleshooting firebase/auth Resolution Error:
         ~Diagnosed the missing firebase npm package and aligned RegisterPage.jsx parameters with register(name, email, password).
+
     - Requesting Step-by-Step Guidance for Feature 9 (Recently viewed):
         ~Consolidated the full Feature 9 checklist across HomePage.jsx, VendorPage.jsx
+
     - Reporting Bug with Item Cap & Cart Item Tracking:
         ~useLocalStorage retaining a stale initial key after Firebase auth loaded
         ~MenuList.jsx not yet wired to record cart additions into ce-recent-<uid>
+        
     - Reporting Persistent Stale State Issue Across Pages:
         ~Fixed cross-component stale closures in useLocalStorage.js by reading directly from localStorage.getItem(key) inside setStoredValue so VendorPage and MenuList merge onto the same live list.
 
@@ -78,12 +93,35 @@ Add a new section every week, before you tag. Did not use AI? Write "None" under
 - Tool(s):
     - configured the /seed route in src/App.jsx.
         ~ Added the SeedPage import and the development-only route
+
     - solved Error: Calling setState synchronously within an effect can trigger cascading renders
         ~ Refactored useVendors.js to replace AbortController + fetch() with subscribeToVendors
+
     - migrated pages from localStorage and static JSON to Firestore:
         ~ updated VendorPage.jsx to use useVendor(id) and recordRecentlyViewed
         ~ removed orders and placeOrder from CartProvider.jsx in favor of clearCart()
         ~ wired CartPage.jsx and CheckoutForm.jsx to batch-write orders via placeOrders with defaultName prefilled
         ~ updated OrdersPage.jsx to display live useMyOrders() updates with <OrderStatus/> and <OrderActions/>
+
     - solved a Firestore permission error (Missing or insufficient permissions):
         ~ updated timestamp.date(...) in the Firebase Console Rules tab to a future date. 
+
+## Week 7
+- Tool(s):
+    - Updated src/context/AuthProvider.jsx for role-based auth:
+        ~ Added profile state, derived role, dual-listener useEffect and ensureUserProfile inside register().
+    
+    - Fixed react-hooks/set-state-in-effect ESLint error in useSubscription.js:
+        ~ Removed the synchronous setLoading(true) call inside useEffect and reset errors inside the snapshot callback.
+
+    - Updated ownerUid in Firestore Database (not api/vendors.json):
+        ~ Confirmed edits belong directly in the Firebase Console because seedDemoData resets ownerUid to null and the live app reads from Firestore.
+
+    - Verified vendor ownerUid and user role in Firestore:
+        ~ Confirmed approved: true, ownerUid matching the vendor account's document ID, and role: "vendor" on that user document.
+
+    - Verified Firestore rules version:
+        ~ Confirmed rules_version = '2'; is correct and matches both the lab sheet and current Firestore syntax.
+
+## Week 8
+- Tool(s):
